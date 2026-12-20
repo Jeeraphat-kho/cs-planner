@@ -49,7 +49,7 @@ require_once __DIR__ . '/includes/header.php';
                 <a href="login.php" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-medium">
                     <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ
                 </a>
-                <a href="register.php" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm" style="background: linear-gradient(135deg, #682c91, #6366f1); border:none;">
+                <a href="register.php" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm">
                     <i class="bi bi-person-plus me-1"></i> สมัครสมาชิก
                 </a>
             </div>
