@@ -1,0 +1,14 @@
+{
+    "name": "billsplitter/party-payment",
+    "description": "Bill Splitter / Party Payment - ระบบหารค่าอาหารและคำนวณยอดชำระเงินแบบแบ่งรายคน (Zero Database)",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Bill Splitter Team"
+        }
+    ],
+    "require": {
+        "php": ">=7.4.0"
+    }
+}

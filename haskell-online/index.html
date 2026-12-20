@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haskell Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--bg:#eef2f6;--bar:#1d3557;--ink:#1d3557;--panel:#fff;--line:#c9d3df;--accent:#f2c230;--out:#f7f9fb;--err:#b3261e;--muted:#5b6b80;--ok:#1e7d43}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b2d;--bar:#0a1322;--ink:#e6edf6;--panel:#16253b;--line:#2c4160;--out:#101d31;--err:#ff8a80;--muted:#8fa3bd;--ok:#6ee7a0}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;font-weight:600}
+button,select{font:inherit;border:0;border-radius:6px;padding:7px 16px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#run{background:var(--accent);color:#1d3557;font-weight:600}
+#run:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;color:#fff;border:1px solid #ffffff66}
+select.ghost{padding:6px 8px;background:var(--bar);color:#fff}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;min-height:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+section>h2{margin:0;padding:6px 12px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+#editor{flex:1;font-size:15px}
+#out{flex:1;margin:0;padding:12px;background:var(--out);font:14px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;overflow:auto}
+#out .e{color:var(--err)}
+#out .m{color:var(--muted)}
+#out .k{color:var(--ok)}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover:not(:disabled){filter:brightness(1.08)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Haskell Online</h1>
+  <select id="ghc" class="ghost" title="GHC version"><option value="">GHC…</option></select>
+  <button id="share" class="ghost">แชร์โค้ด</button>
+  <button id="clear" class="ghost">ล้างผลลัพธ์</button>
+  <button id="run" disabled>▶ Run (Ctrl+Enter)</button>
+</header>
+<main>
+  <section><h2>Main.hs</h2><div id="editor"></div></section>
+  <section><h2>ผลลัพธ์ <span id="status">กำลังเชื่อมต่อ play.haskell.org…</span></h2><pre id="out" aria-live="polite"></pre></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.9/ace.js"></script>
+<script src="hunit-shim.js"></script>
+<script>
+const DEFAULT = `-- ลองเขียน Haskell ดู
+module Main where
+
+main :: IO ()
+main = do
+  putStrLn "สวัสดี Haskell!"
+  mapM_ (\\n -> putStrLn (show n ++ " x 7 = " ++ show (n * 7))) [1 .. 3]
+`;
+
+const API = 'https://play.haskell.org';
+const $ = id => document.getElementById(id);
+const out = $('out'), status = $('status'), runBtn = $('run'), ghcSel = $('ghc');
+
+const editor = ace.edit('editor');
+editor.setTheme(matchMedia('(prefers-color-scheme:dark)').matches ? 'ace/theme/tomorrow_night' : 'ace/theme/tomorrow');
+editor.session.setMode('ace/mode/haskell');
+editor.session.setUseSoftTabs(true);
+editor.session.setTabSize(2);
+editor.setValue(DEFAULT, -1);
+
+function write(text, cls) {
+  if (!text) return;
+  const s = document.createElement('span');
+  if (cls) s.className = cls;
+  s.textContent = text.endsWith('\n') ? text : text + '\n';
+  out.appendChild(s);
+  out.scrollTop = out.scrollHeight;
+}
+
+// เปิดลิงก์แชร์ (?id=xxxxxxxx)
+const shareId = new URLSearchParams(location.search).get('id');
+if (shareId) {
+  fetch('share.php?id=' + encodeURIComponent(shareId))
+    .then(r => r.json())
+    .then(d => d.code ? editor.setValue(d.code, -1) : write(d.error || 'โหลดโค้ดไม่ได้', 'e'))
+    .catch(() => write('โหลดโค้ดที่แชร์ไม่ได้', 'e'));
+}
+
+// เลือกเวอร์ชัน GHC จากเซิร์ฟเวอร์
+(async () => {
+  try {
+    const r = await fetch(API + '/versions');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const versions = await r.json();
+    const latest = versions[versions.length - 1];
+    ghcSel.innerHTML = '';
+    versions.slice().reverse().forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = 'GHC ' + v;
+      if (v === latest) o.selected = true;
+      ghcSel.appendChild(o);
+    });
+    status.textContent = 'พร้อมใช้งาน';
+    runBtn.disabled = false;
+  } catch (e) {
+    status.textContent = 'เชื่อมต่อไม่ได้';
+    write('โหลดรายการเวอร์ชัน GHC ไม่ได้: ' + e.message, 'e');
+  }
+})();
+
+// play.haskell.org ตั้งชื่อไฟล์เป็น Main.hs — ถ้าโค้ดประกาศ module อื่น
+// หรือ export list ที่ไม่มี main โปรแกรมจะคอมไพล์ผ่านแต่ไม่ได้ executable
+// จึงแปลง header ให้เป็น `module Main where`
+var MODULE_HEADER = /^[ \t]*module[ \t]+([A-Z][A-Za-z0-9_.']*)[ \t]*(?:\(([\s\S]*?)\)[ \t]*)?where/m;
+
+function normalizeMainModule(src) {
+  var m = MODULE_HEADER.exec(src);
+  if (!m) return { code: src, applied: false };                 // ไม่มี header = Main อยู่แล้ว
+  var name = m[1];
+  var exports = m[2];
+  var exportsMain = exports === undefined ? true : /(^|[\s,])main([\s,]|$)/.test(exports);
+  if (name === 'Main' && exportsMain) return { code: src, applied: false };
+  var why = name === 'Main' ? 'export list ไม่มี main' : 'module ' + name;
+  return {
+    code: src.slice(0, m.index) + 'module Main where' + src.slice(m.index + m[0].length),
+    applied: true,
+    reason: why
+  };
+}
+
+let running = false;
+async function run() {
+  if (running) return;
+  running = true;
+  runBtn.disabled = true;
+  status.textContent = 'กำลังคอมไพล์/รัน…';
+  out.textContent = '';
+
+  // play.haskell.org ตั้งชื่อไฟล์ Main.hs — module header ต้องเป็น Main และ export main
+  const modFix = normalizeMainModule(editor.getValue());
+  if (modFix.applied) {
+    write('ℹ ' + modFix.reason + ' → เปลี่ยน header เป็น module Main where ให้ (ไฟล์บนเซิร์ฟเวอร์ชื่อ Main.hs)', 'm');
+  }
+
+  // play.haskell.org ไม่มีแพ็กเกจ HUnit — ถ้าโค้ดใช้ Test.HUnit ให้ฝังชิมให้
+  const prepared = injectHUnitShim(modFix.code);
+  if (prepared.applied) {
+    write('ℹ play.haskell.org ไม่มี Test.HUnit — แนบ HUnit shim ให้อัตโนมัติ', 'm');
+  } else if (prepared.reason === 'qualified') {
+    write('⚠ ใช้ import qualified Test.HUnit ซึ่งแทนด้วย shim ไม่ได้ — จะคอมไพล์ไม่ผ่าน', 'e');
+  }
+
+  const payload = {
+    code: prepared.code,
+    version: ghcSel.value || '9.6.7',
+    opt: 'O0',
+    output: 'run'
+  };
+
+  // ถ้าระบบมีคิวงานเยอะ คำขออาจใช้เวลานาน — บอกผู้ใช้ไว้
+  const slow = setTimeout(() => { status.textContent = 'อยู่ในคิวของเซิร์ฟเวอร์…'; }, 8000);
+
+  try {
+    const r = await fetch(API + '/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    clearTimeout(slow);
+
+    if (!r.ok || typeof d.ec !== 'number') {
+      write('รันไม่สำเร็จ: ' + (d.err || d.error || ('HTTP ' + r.status)), 'e');
+    } else {
+      if (d.ghcout) write(d.ghcout, d.ec === 0 ? null : 'e');   // ข้อความจาก GHC (error/warning)
+      if (d.sout) write(d.sout);                                // stdout ของโปรแกรม
+      if (d.serr) write(d.serr, 'e');                           // stderr ของโปรแกรม
+      if (!d.ghcout && !d.sout && !d.serr) write('(ไม่มีผลลัพธ์)', 'm');
+      write((d.ec === 0 ? '✓ จบการทำงาน (exit 0)' : '✗ exit ' + d.ec) +
+            (d.timesecs ? ' · ' + d.timesecs.toFixed(2) + ' วินาที' : ''), d.ec === 0 ? 'k' : 'e');
+    }
+    status.textContent = 'เสร็จแล้ว';
+  } catch (e) {
+    clearTimeout(slow);
+    status.textContent = 'ผิดพลาด';
+    write('เรียกเซิร์ฟเวอร์ play.haskell.org ไม่สำเร็จ: ' + e.message, 'e');
+  }
+  running = false;
+  runBtn.disabled = false;
+}
+
+runBtn.onclick = run;
+$('clear').onclick = () => { out.textContent = ''; };
+editor.commands.addCommand({ name: 'run', bindKey: { win: 'Ctrl-Enter', mac: 'Command-Enter' }, exec: run });
+
+$('share').onclick = async () => {
+  try {
+    const r = await fetch('share.php', { method: 'POST', body: JSON.stringify({ code: editor.getValue() }) });
+    const d = await r.json();
+    if (!d.id) throw new Error(d.error || 'แชร์ไม่สำเร็จ');
+    const url = location.origin + location.pathname + '?id=' + d.id;
+    history.replaceState(null, '', '?id=' + d.id);
+    try { await navigator.clipboard.writeText(url); write('คัดลอกลิงก์แล้ว: ' + url, 'm'); }
+    catch { write('ลิงก์แชร์: ' + url, 'm'); }
+  } catch (e) { write(e.message, 'e'); }
+};
+</script>
+</body>
+</html>

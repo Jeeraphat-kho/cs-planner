@@ -1,0 +1,994 @@
+/* ==============================================================
+   CMU Computer Science Study Planner - Main Stylesheet
+   Theme: Minimal Clean UI (purple brand accent, neutral surfaces)
+   Font: Prompt (Google Fonts)
+   หมายเหตุ: คง class ทุกตัวเดิมไว้ เพราะ PHP / JS ยังอ้างอิงอยู่
+   ============================================================== */
+
+:root {
+    /* Brand */
+    --cmu-purple: #682c91;
+    --cmu-purple-dark: #552378;
+    --cmu-purple-light: #8e44ad;
+    --cmu-purple-subtle: #f7f3fb;
+    --cmu-accent: #6366f1;
+    --cmu-accent-hover: #4f46e5;
+
+    /* Surfaces */
+    --body-bg: #f6f7f9;
+    --card-bg: #ffffff;
+    --surface-muted: #fafbfc;
+    --surface-hover: #f4f5f8;
+
+    /* Text */
+    --text-primary: #1f2937;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+
+    /* Lines (thin, subtle) */
+    --border-color: #eceef2;
+    --border-strong: #dde1e8;
+    --bs-border-color: #eceef2;
+    --bs-secondary-color: #6b7280;
+    --bs-secondary-rgb: 107, 114, 128;
+
+    /* Radius & elevation */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.25rem;
+    --shadow-soft: none;
+    --shadow-hover: 0 2px 8px -2px rgba(17, 24, 39, 0.06);
+
+    /* Spacing scale */
+    --space-card: 1.5rem;
+}
+
+/* ---------- Base typography ---------- */
+body {
+    font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--body-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, .h1, h2, .h2, h3, .h3 {
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+h4, .h4, h5, .h5, h6, .h6 {
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.small,
+small {
+    line-height: 1.6;
+}
+
+.text-dark {
+    color: var(--text-primary) !important;
+}
+
+.extra-small {
+    font-size: 0.75rem !important;
+}
+
+/* ---------- Navbar ---------- */
+.planner-navbar {
+    background: var(--cmu-purple);
+    box-shadow: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.planner-navbar .navbar-brand {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.planner-navbar .btn-sm {
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+}
+
+.brand-icon-wrapper {
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    color: #ffd166;
+    overflow: hidden;
+}
+
+.brand-icon-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* ---------- KPI summary cards ---------- */
+.kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    overflow: hidden;
+    position: relative;
+    padding: 1.5rem !important;
+}
+
+.kpi-card:hover {
+    border-color: var(--border-strong);
+    transform: none;
+    box-shadow: none;
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.kpi-icon.purple {
+    background: #f3ecfa;
+    color: var(--cmu-purple);
+}
+
+.kpi-icon.indigo {
+    background: #eef0fd;
+    color: #4f46e5;
+}
+
+.kpi-icon.emerald {
+    background: #ecf7f1;
+    color: #047857;
+}
+
+.kpi-icon.amber {
+    background: #fdf6e7;
+    color: #b45309;
+}
+
+.gpax-pill {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.gpax-pill.gpa-high {
+    color: #047857;
+}
+
+.gpax-pill.gpa-med {
+    color: #1d4ed8;
+}
+
+.gpax-pill.gpa-low {
+    color: #b45309;
+}
+
+.gpax-pill.gpa-none {
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+}
+
+/* ---------- Year sections & chips ---------- */
+.year-chip {
+    background: var(--surface-muted);
+    border-radius: 9999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    transition: background-color 0.2s ease;
+}
+
+.year-chip:hover {
+    background: var(--surface-hover);
+}
+
+.year-section {
+    margin-bottom: 3rem;
+}
+
+/* แผนการศึกษาต่อเวลา (ชั้นปีที่ 5 - 8): ใช้แถบสีเหลืองบางๆ แทนพื้นหลังไล่สี */
+.year-section-extended .year-header {
+    border-left: 3px solid #f59e0b;
+}
+
+.year-section-extended .semester-card {
+    border-color: #f3e3b5;
+}
+
+.year-section-extended .semester-card-header {
+    background: #fffbf2;
+}
+
+.year-header {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.5rem;
+    box-shadow: none;
+}
+
+/* ---------- Semester cards ---------- */
+.semester-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    transition: border-color 0.2s ease;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.semester-card:hover {
+    border-color: var(--border-strong);
+}
+
+.semester-card-header {
+    background: var(--surface-muted);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1.1rem 1.5rem;
+}
+
+.semester-card-body {
+    flex: 1 1 auto;
+    padding: 1.25rem 1.5rem;
+}
+
+.semester-card-footer {
+    background: var(--surface-muted);
+    border-top: 1px solid var(--border-color);
+    padding: 0.9rem 1.5rem;
+}
+
+/* ---------- Course table ---------- */
+.course-table {
+    margin-bottom: 0;
+    font-size: 0.875rem;
+}
+
+.course-table th {
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+    padding: 0.6rem 0.75rem;
+}
+
+.course-table td {
+    vertical-align: middle;
+    padding: 0.95rem 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.course-table tr:last-child td {
+    border-bottom: none;
+}
+
+.course-code-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+    background: var(--cmu-purple-subtle);
+    color: var(--cmu-purple);
+    border: none;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.course-name-text {
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.course-meta-text {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* ---------- Grade select ---------- */
+.grade-select {
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    min-width: 82px;
+}
+
+.grade-select:focus {
+    border-color: var(--cmu-purple-light);
+    box-shadow: 0 0 0 3px rgba(104, 44, 145, 0.1);
+    outline: none;
+}
+
+.grade-select[data-grade="A"] { background-color: #ecf7f1; color: #047857; border-color: #cfe9dc; }
+.grade-select[data-grade="B+"] { background-color: #f0f9f3; color: #15803d; border-color: #d4ecdc; }
+.grade-select[data-grade="B"] { background-color: #eff5ff; color: #1d4ed8; border-color: #d6e4fb; }
+.grade-select[data-grade="C+"] { background-color: #fefbea; color: #a16207; border-color: #f4ebc0; }
+.grade-select[data-grade="C"] { background-color: #fdf8ec; color: #b45309; border-color: #f1e3bd; }
+.grade-select[data-grade="D+"] { background-color: #fff6ef; color: #c2410c; border-color: #f6dcc6; }
+.grade-select[data-grade="D"] { background-color: #fff3f5; color: #be123c; border-color: #f5d3dc; }
+.grade-select[data-grade="F"] { background-color: #fdf2f2; color: #b91c1c; border-color: #f5c6c6; }
+.grade-select[data-grade=""] { background-color: var(--surface-muted); color: var(--text-secondary); border-color: var(--border-color); }
+
+/* ---------- Empty state ---------- */
+.semester-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+}
+
+.semester-empty i {
+    font-size: 2.25rem;
+    color: #d1d5db;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+/* ---------- Modals ---------- */
+.modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 12px 32px -12px rgba(17, 24, 39, 0.18);
+}
+
+.modal-header-cmu {
+    background: var(--cmu-purple);
+    color: #ffffff;
+}
+
+.modal-header-cmu .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.course-modal-list {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.course-search-item {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.15s ease;
+}
+
+.course-search-item:hover {
+    background-color: var(--surface-muted);
+}
+
+.course-search-item:last-child {
+    border-bottom: none;
+}
+
+/* ---------- Filter pills ---------- */
+.filter-pill {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.filter-pill.active,
+.filter-pill:hover {
+    background: var(--cmu-purple);
+    color: #ffffff;
+    border-color: var(--cmu-purple);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    letter-spacing: 0;
+    font-weight: 500;
+}
+
+.btn-cmu {
+    background-color: var(--cmu-purple);
+    color: #ffffff;
+    border: 1px solid var(--cmu-purple);
+}
+
+.btn-cmu:hover,
+.btn-cmu:focus {
+    background-color: var(--cmu-purple-dark);
+    color: #ffffff;
+    border-color: var(--cmu-purple-dark);
+}
+
+.btn-cmu-outline {
+    background-color: transparent;
+    color: var(--cmu-purple);
+    border: 1px solid #d9c7ea;
+}
+
+.btn-cmu-outline:hover,
+.btn-cmu-outline:focus {
+    background-color: var(--cmu-purple-subtle);
+    color: var(--cmu-purple-dark);
+    border-color: #c4a8dc;
+}
+
+.btn-icon-danger {
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.btn-icon-danger:hover {
+    color: #dc2626;
+    background-color: #fdecec;
+}
+
+/* ---------- Collapse toggle ---------- */
+.collapse-icon,
+.transition-icon {
+    transition: transform 0.25s ease;
+}
+
+.collapsed .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+/* ---------- Toast ---------- */
+.toast-container {
+    z-index: 1090;
+}
+
+/* ---------- Curriculum / progress tracker ---------- */
+.curriculum-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+}
+
+.curriculum-cat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.35rem;
+    transition: border-color 0.2s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.curriculum-cat-box:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--border-strong);
+}
+
+/* สีเน้น: ใช้เฉพาะจุดเล็กๆ (ไอคอน / แถบ) ไม่ทาทั้งพื้นที่ */
+.bg-purple {
+    background-color: var(--cmu-purple) !important;
+}
+
+.bg-gradient-purple {
+    background: var(--cmu-purple) !important;
+}
+
+.text-purple {
+    color: var(--cmu-purple) !important;
+}
+
+.bg-purple-subtle {
+    background-color: var(--cmu-purple-subtle) !important;
+}
+
+.border-purple {
+    border-color: var(--cmu-purple) !important;
+}
+
+.border-purple-subtle {
+    border-color: #e4d6f1 !important;
+}
+
+/* ── หมวดวิชาโท (Indigo) ── */
+.bg-indigo {
+    background-color: #4f46e5 !important;
+}
+
+.bg-indigo-subtle {
+    background-color: #f0f1fd !important;
+}
+
+.text-indigo {
+    color: #4f46e5 !important;
+}
+
+.border-indigo {
+    border-color: #4f46e5 !important;
+}
+
+.border-indigo-subtle {
+    border-color: #d9dcf7 !important;
+}
+
+.cur-cat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+/* หัวการ์ดหมวดวิชา: ไอคอน / ชื่อหมวด / หน่วยกิตเป้าหมาย */
+.cur-cat-head {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 0.75rem;
+}
+
+.cur-cat-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: break-word;
+    padding-top: 0.25rem;
+}
+
+.cur-cat-note {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.cur-cat-target {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.55rem;
+    margin-top: 0.25rem;
+}
+
+.cur-cat-stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+}
+
+.cur-cat-courses-list {
+    max-height: 290px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 0.25rem 0;
+}
+
+.cur-course-item {
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid #f1f2f5;
+    transition: background-color 0.15s ease;
+    border-radius: 6px;
+    background-color: transparent;
+    margin-bottom: 0.2rem;
+}
+
+.cur-course-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.cur-course-item:hover {
+    background-color: var(--surface-muted);
+    box-shadow: none;
+}
+
+.cur-course-name {
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--text-primary);
+    word-break: break-word;
+    white-space: normal;
+}
+
+.cur-cat-btn-toggle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    background-color: var(--surface-muted);
+    border-color: var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.cur-cat-btn-toggle:hover {
+    background-color: var(--surface-hover);
+    color: var(--cmu-purple);
+}
+
+.cur-cat-btn-toggle[aria-expanded="true"] .transition-icon {
+    transform: rotate(180deg);
+}
+
+/* ---------- Footer ---------- */
+footer {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+}
+
+/* ---------- Auth pages (login / register) ---------- */
+.auth-page {
+    background: var(--body-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+}
+
+.auth-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-color);
+    box-shadow: none;
+    overflow: hidden;
+    max-width: 440px;
+    width: 100%;
+}
+
+.auth-header {
+    background: var(--cmu-purple);
+    color: #ffffff;
+    padding: 2.5rem 2rem 2.25rem;
+    text-align: center;
+}
+
+.auth-header h4 {
+    letter-spacing: -0.01em;
+}
+
+.auth-header p {
+    margin-top: 0.25rem;
+}
+
+.auth-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #ffffff;
+    padding: 0.25rem;
+}
+
+.auth-body {
+    padding: 2rem 2rem 2.25rem;
+}
+
+.auth-card .form-label {
+    margin-bottom: 0.45rem;
+    font-weight: 500;
+}
+
+.auth-card .form-control,
+.auth-card .input-group-text {
+    border-color: var(--border-color);
+    background-color: var(--surface-muted);
+}
+
+.auth-card .form-control:focus {
+    border-color: var(--cmu-purple-light);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(104, 44, 145, 0.1);
+}
+
+.auth-card .btn-cmu {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.auth-notice {
+    background-color: #fdf9ec;
+    border: 1px solid #f3e7c0;
+    color: #7c5a14;
+}
+
+.auth-footer-note {
+    background: var(--surface-muted);
+    border-top: 1px solid var(--border-color);
+    padding: 0.85rem 1rem;
+    text-align: center;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+    .hide-on-mobile {
+        display: none !important;
+    }
+
+    .course-table th,
+    .course-table td {
+        padding: 0.55rem 0.45rem;
+    }
+
+    .course-meta-text {
+        font-size: 0.7rem;
+    }
+
+    .kpi-card {
+        margin-bottom: 0.5rem;
+    }
+
+    .gpax-pill {
+        font-size: 1.5rem;
+    }
+
+    .semester-card-body,
+    .semester-card-header,
+    .semester-card-footer {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+    }
+
+    .auth-header,
+    .auth-body {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+/* ---------- Print ---------- */
+@media print {
+    .planner-navbar,
+    .no-print,
+    .btn,
+    .modal {
+        display: none !important;
+    }
+
+    body {
+        background-color: white;
+        font-size: 12pt;
+    }
+
+    .collapse {
+        display: block !important;
+        height: auto !important;
+    }
+
+    .kpi-card,
+    .semester-card,
+    .year-header {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        page-break-inside: avoid;
+    }
+}
+
+/* ---------- Utilities ---------- */
+.backdrop-blur {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* เงา Bootstrap utilities ให้เบาหรือไม่มีเลย */
+.shadow-sm,
+.shadow {
+    box-shadow: none !important;
+}
+
+.shadow-lg {
+    box-shadow: 0 12px 32px -12px rgba(17, 24, 39, 0.14) !important;
+}
+
+.card {
+    --bs-card-border-color: var(--border-color);
+    --bs-card-border-radius: var(--radius-lg);
+}
+
+.card-header,
+.card-footer {
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+    background-color: var(--surface-muted);
+}
+
+.modal-header,
+.modal-footer {
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+}
+
+/* ---------- Shared page pieces (ใช้ทุกหน้า) ---------- */
+.page-hero {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: none;
+}
+
+.page-hero h1 {
+    color: var(--text-primary);
+}
+
+.page-hero-text {
+    color: var(--text-secondary);
+    max-width: 650px;
+}
+
+.page-hero-badge {
+    background: var(--cmu-purple-subtle);
+    color: var(--cmu-purple);
+    border: none;
+    font-weight: 500;
+}
+
+.page-hero-stat {
+    background: var(--surface-muted);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.page-hero-aside {
+    background: var(--cmu-purple-subtle);
+    max-width: 260px;
+    color: var(--text-secondary);
+}
+
+.page-hero-aside .fw-bold {
+    color: var(--text-primary);
+}
+
+.kpi-icon-sm {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+}
+
+.stat-tile {
+    min-width: 140px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border-color);
+}
+
+.stat-tile-name {
+    max-width: 150px;
+}
+
+.course-list-scroll {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.course-code-cell {
+    min-width: 140px;
+}
+
+.badge-mini {
+    font-size: 0.7rem;
+}
+
+.footer-logo {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+/* ---------- Shared headers & helpers (header, index, admin, reg-search) ---------- */
+.hero-brand {
+    background: var(--cmu-purple);
+    color: #ffffff;
+}
+
+.navbar-sub {
+    font-size: 0.78rem;
+}
+
+.inline-logo {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.notice-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.brand-logo-lg {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+}
+
+.brand-logo-sm {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+/* ---------- Setup page (setup.php) ---------- */
+.setup-page {
+    display: block;
+    background-color: var(--body-bg);
+}
+
+.setup-wrap {
+    max-width: 680px;
+}
+
+.setup-hero {
+    background: var(--cmu-purple);
+    color: #ffffff;
+    border-radius: var(--radius-xl);
+}
+
+.setup-hero h2 {
+    color: #ffffff;
+}
+
+.setup-logo {
+    width: 58px;
+    height: 58px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 0.25rem;
+}
+
+.setup-logo-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}

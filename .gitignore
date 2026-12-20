@@ -1,0 +1,9 @@
+# Local-only / sensitive folders
+secret/
+secert/
+.git.broken/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log
